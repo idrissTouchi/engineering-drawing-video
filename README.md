@@ -1,0 +1,118 @@
+# Engineering Drawing — Video Studio
+
+Code-generated videos for the **Engineering Drawing** course (Mister Idriss).
+Narration, score, sound effects and every single frame are produced by scripts,
+so a video is reproducible, diff-able and re-editable instead of being assembled
+by hand in an editor.
+
+Output: **1920×1080, 30 fps**, H.264 (`libx264`, CRF 18–19, High@4.2,
+`+faststart`) with AAC 192 kb/s 48 kHz stereo.
+
+- Narrator: `en-US-AndrewNeural` (Microsoft Edge TTS, no API key), rate −4 %,
+  pitch −4 Hz — identical to every lesson.
+- No licensed media: the music bed and all SFX are synthesized in `audio.mjs`;
+  the only bundled assets are the two SIL OFL fonts.
+
+## Build in the cloud (no local machine)
+
+**GitHub Actions** — the renderer of record:
+
+1. Actions → **Render video** → *Run workflow*.
+2. Pick `intro` or `ed13`; optionally tick `smoke` to render test frames only.
+3. Download `<video>.mp4` from the run's **Artifacts**.
+
+From a terminal: `gh workflow run render.yml -f video=intro`.
+
+**Codespaces** — open the repo in a Codespace; `.devcontainer/` installs Node,
+Python, ffmpeg, `edge-tts` and the npm packages, then run `bash build_intro.sh`.
+
+## Build locally
+
+```bash
+bash scripts/setup.sh       # ffmpeg, edge-tts, npm ci — safe to re-run
+bash build_intro.sh         # -> intro.mp4
+bash build_ed13.sh          # -> ed13.mp4
+```
+
+`scripts/setup.sh` is only needed once per machine; the build scripts work in
+Git Bash on Windows, on macOS and on Linux.
+
+## Pipeline
+
+| # | Step | File | Product |
+|---|------|------|---------|
+| 1 | Narration → per-line MP3 | `vo.py` (+ `intro_lines.json` / `ed13_lines.json`) | `introvo/vo.wav`, `introvo/timing.json` |
+| 2 | Cue list from the timing | `sfx_intro.mjs`, `sfx_ed13.mjs` | `*/sfx.json` |
+| 3 | Score, ducking, SFX mix | `audio.mjs` | `*/mix.wav` |
+| 4 | Canvas frames → ffmpeg | `render_intro.mjs`, `render_ed13.mjs` on `engine.mjs` | `*_silent.mp4` |
+| 5 | Mux picture + mix | `build_intro.sh`, `build_ed13.sh` | `intro.mp4`, `ed13.mp4` |
+
+`vo.py` runs first on purpose: it writes `timing.json`, and the scenes, the SFX
+cues and the mix all take their clock from it, so picture and voice cannot drift.
+
+### Files
+
+| File | Role |
+|------|------|
+| `engine.mjs` | Shared renderer: palette, text metrics, 2D/3D primitives, timeline from `timing.json`, ffmpeg pipe, `MODE=dump` |
+| `drawing13.mjs` | The drawing sheet used as artwork (views, title block, dimensions) |
+| `render_intro.mjs` | 7 scenes: hook → 5 modules → roadmap close |
+| `render_ed13.mjs` | Lesson 13, 8 sections on one continuous sheet |
+| `intro_lines.json` | The 7 narration paragraphs of the intro (one per scene) |
+| `ed13_lines.json` | Narration paragraphs of lesson 13 |
+| `audio.mjs` | Procedural Dm–Bb–F–C pad, pulse, transitions, ducking, cue synth |
+| `vo_fill.py` | Re-synthesizes missing/tiny MP3s when the TTS endpoint flakes |
+| `scripts/smoke.sh` | Dumps a few PNG frames for a fast layout check |
+
+## The look (locked)
+
+Background `#05080F`; ink `#EAF2FF`, dim `#A3BAD6`, faint `#5A7092`;
+accents cyan `#3FD8F2`, mint `#6FF2CE`, amber `#FFB43A`, warning `#FF6B7A`.
+
+Type: `TECH` = Franklin Gothic Demi Cond for headlines and labels, `SANS` =
+Segoe UI for body copy. Both are Windows fonts, so `assets/fonts/` ships
+open-licence stand-ins (Roboto Condensed SemiBold, Inter Regular/SemiBold).
+`engine.mjs` registers them under the original family names only when the real
+font is not installed, which keeps one set of layout code for Windows and Linux.
+`FONT_STANDINS=force` uses the stand-ins on Windows too (layout check);
+`FONT_STANDINS=off` disables them.
+
+A cloud render therefore uses the stand-ins and is visually near-identical, not
+byte-identical, to a Windows render.
+
+## Changing a video
+
+- **Words** — edit the strings in `*_lines.json`. One line per scene; the
+  pipeline keeps 0.50 s of lead-in, 0.50 s between lines and 2.2 s of tail.
+  Delete the ignored `*/timing.json` (and `*/l*.mp3`) to force new timings.
+- **Scenes / artwork** — edit `render_*.mjs`. Every scene is a function
+  `(ctx, t, env)`; `t` is seconds into the scene's narration line.
+- **Sound** — `sfx_*.mjs` maps cues to narration beats; `audio.mjs` holds the
+  score and the synth voices (`tick`, `swoosh`, `riser`, `ding`, `chime`, …).
+- **Check before rendering the full video**:
+
+  ```bash
+  bash scripts/smoke.sh intro 4,20,40   # -> smoke_frames/t4.00.png, …
+  ```
+
+  Frames must stay inside 1920×1080 and text must never overlap artwork or other
+  text. A full intro render is ~2000 frames, so always smoke-test first.
+
+## Troubleshooting
+
+- **`edge-tts` fails or returns tiny files** — the TTS endpoint is remote and
+  sometimes throttles. `vo.py` retries 8× with backoff; if a line is still empty,
+  run `VO_DIR=introvo LINES_FILE=intro_lines.json python vo_fill.py` and rebuild.
+- **`ffmpeg: command not found`** — `bash scripts/setup.sh`.
+- **`no 3D outline font found`** — `assets/fonts/RobotoCondensed-SemiBold.ttf`
+  is missing, or set `FONT_FILE=/path/to/font.ttf`.
+- **Wrong durations after editing** — an old `*/timing.json` is being reused;
+  delete the directory and rebuild.
+- **Video plays but has no sound** — the mux step ran before `mix.wav` existed;
+  rerun `bash build_intro.sh` (it is sequential and fails loudly).
+
+## Not in the repo
+
+`intro.mp4`, `ed13.mp4`, `*_silent.mp4`, `*/mix.wav`, `*/l*.mp3` and
+`introvo|voed13/timing.json` are generated, and ignored by git. Rebuild them
+with the scripts above; CI uploads the finished MP4 as a run artifact.

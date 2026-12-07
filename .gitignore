@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Generated media — rebuild with build_intro.sh / build_ed13.sh
+*.mp4
+*.mov
+*.wav
+*.mp3
+smoke_frames/
+*.log
+*.done
+
+# Generated narration, timing and cue lists (vo.py / sfx_*.mjs recreate them)
+introvo/
+voed13/
+vo/
+
+# Editor / tooling noise
+.freebuff/
+desktop.ini
+.DS_Store
+
+# Local skill pack, not part of the render pipeline
+tools/
