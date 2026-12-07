@@ -15,6 +15,13 @@ Output: **1920×1080, 30 fps**, H.264 (`libx264`, CRF 18–19, High@4.2,
 
 ## Build in the cloud (no local machine)
 
+**This project is cloud-only from now on.** Builds run on cloud machines — this
+Linux cloud workspace or the GitHub Actions runner — never on the user's
+computer. The older local copy on the laptop is frozen: do not build from it,
+sync to it, or change it. A cloud host needs no Windows fonts, no GUI and no
+API key, and may have no `sudo`: `scripts/setup.sh` installs a static
+`ffmpeg`/`ffprobe` into `~/.local/bin` when `apt-get` is not usable.
+
 **GitHub Actions** — the renderer of record:
 
 1. Actions → **Render video** → *Run workflow*.
@@ -26,16 +33,19 @@ From a terminal: `gh workflow run render.yml -f video=intro`.
 **Codespaces** — open the repo in a Codespace; `.devcontainer/` installs Node,
 Python, ffmpeg, `edge-tts` and the npm packages, then run `bash build_intro.sh`.
 
-## Build locally
+## Build on the cloud machine
 
 ```bash
 bash scripts/setup.sh       # ffmpeg, edge-tts, npm ci — safe to re-run
+bash scripts/smoke.sh intro 4,20,40   # frames only, fast check
 bash build_intro.sh         # -> intro.mp4
 bash build_ed13.sh          # -> ed13.mp4
 ```
 
-`scripts/setup.sh` is only needed once per machine; the build scripts work in
-Git Bash on Windows, on macOS and on Linux.
+`scripts/setup.sh` is only needed once per machine, and it must be run on the
+cloud host — not on a laptop. On hosts without `sudo` it puts a static
+`ffmpeg`/`ffprobe` in `~/.local/bin`, so keep that directory on `PATH`
+(`export PATH="$HOME/.local/bin:$PATH"`).
 
 ## Pipeline
 

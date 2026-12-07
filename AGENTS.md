@@ -1,5 +1,24 @@
 # Working rules
 
+## Cloud only — no local machine
+
+**From now on this project is built in the cloud, and only in the cloud.** The
+renderer of record is this Linux cloud workspace and the GitHub Actions runner in
+`.github/workflows/render.yml`. Nothing here is run on the user's computer any
+more:
+
+- Do not run builds, smoke tests, `npm`/`pip` installs or `ffmpeg` on a local
+  machine, and do not ask the user to run them there. Run them in the cloud
+  workspace (or dispatch the workflow) instead.
+- The older local copy of this project that lives on the user's laptop is frozen
+  reference material. Never sync to it, never build from it, never modify it.
+- Anything a build needs must be installable on a headless Linux cloud host: no
+  Windows fonts, no GUI tools, no interactive logins. `edge-tts` needs outbound
+  HTTPS only (no API key).
+- Assume the cloud machine may have no `sudo`: `scripts/setup.sh` installs a
+  static `ffmpeg`/`ffprobe` into `~/.local/bin` when `apt-get` is unavailable,
+  and `edge-tts` via `pip --user`.
+
 This repo renders course videos from code. Nothing is hand-edited in an editor:
 narration, music, SFX and every frame come out of these scripts.
 
