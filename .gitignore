@@ -1,7 +1,9 @@
 # Dependencies
 node_modules/
 
-# Generated media — rebuild with build_intro.sh / build_ed13.sh
+# Generated media — rebuild with build_intro.sh / build_ed13.sh / build_showcase.sh
+# Every finished film lands in videos/ (ignored: it is rebuilt, never edited).
+videos/
 *.mp4
 *.mov
 *.wav
@@ -13,6 +15,7 @@ smoke_frames/
 # Generated narration, timing and cue lists (vo.py / sfx_*.mjs recreate them)
 introvo/
 voed13/
+showcasevo/
 vo/
 
 # Editor / tooling noise

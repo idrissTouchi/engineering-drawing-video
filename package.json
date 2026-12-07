@@ -11,6 +11,7 @@
     "setup": "bash scripts/setup.sh",
     "build:intro": "bash build_intro.sh",
     "build:ed13": "bash build_ed13.sh",
+    "build:showcase": "bash build_showcase.sh",
     "smoke": "bash scripts/smoke.sh"
   },
   "license": "ISC",
