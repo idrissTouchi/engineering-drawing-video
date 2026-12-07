@@ -12,14 +12,17 @@ TIMES=${2:-4,20,40}
 case "$VIDEO" in
   intro) DIR=introvo; LINES=intro_lines.json; RENDER=render_intro.mjs ;;
   ed13)  DIR=voed13;  LINES=ed13_lines.json;  RENDER=render_ed13.mjs ;;
-  *) echo "unknown video: $VIDEO (expected intro or ed13)" >&2; exit 2 ;;
+  showcase) DIR=showcasevo; LINES=; RENDER=showcase.mjs ;;
+  *) echo "unknown video: $VIDEO (expected intro, ed13 or showcase)" >&2; exit 2 ;;
 esac
 
 PY=${PYTHON:-python3}
 command -v "$PY" >/dev/null 2>&1 || PY=python
 
 # The frame timeline comes from the narration, so it has to exist first.
-if [ ! -f "$DIR/timing.json" ]; then
+if [ "$VIDEO" = showcase ]; then
+  [ -f "$DIR/timing.json" ] || node showcase_timeline.mjs
+elif [ ! -f "$DIR/timing.json" ]; then
   VO_DIR=$DIR LINES_FILE=$LINES GAP_DEFAULT=0.5 "$PY" vo.py
 fi
 

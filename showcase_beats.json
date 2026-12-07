@@ -1,0 +1,26 @@
+{
+  "title": "ANIMATION LAB",
+  "fps": 30,
+  "shots": [
+    { "id": "type", "label": "TITLE", "dur": 5.0, "in": "iris" },
+    { "id": "assembly", "label": "3D EXPLODED VIEW", "dur": 7.0, "in": "whip" },
+    { "id": "train", "label": "3D GEAR TRAIN", "dur": 7.0, "in": "zoom" },
+    { "id": "zone", "label": "2D TOLERANCE ZONE", "dur": 5.0, "in": "glitch" },
+    { "id": "end", "label": "LOCKUP", "dur": 5.0, "in": "iris" }
+  ],
+  "cutDur": 0.55,
+  "cues": [
+    { "t": 0.15, "type": "riser", "gain": 0.7 },
+    { "t": 0.30, "type": "thud", "gain": 0.9 },
+    { "t": 5.60, "type": "servo", "gain": 0.5 },
+    { "t": 7.20, "type": "spark", "gain": 0.6 },
+    { "t": 12.20, "type": "motor", "gain": 0.55 },
+    { "t": 13.00, "type": "ratchet", "gain": 0.5 },
+    { "t": 19.30, "type": "swoosh", "gain": 0.5 },
+    { "t": 20.10, "type": "tick", "gain": 0.4 },
+    { "t": 22.00, "type": "zip", "gain": 0.5 },
+    { "t": 24.40, "type": "chime", "gain": 0.7 },
+    { "t": 27.60, "type": "riser", "gain": 0.35 },
+    { "t": 28.60, "type": "ding", "gain": 0.4 }
+  ]
+}

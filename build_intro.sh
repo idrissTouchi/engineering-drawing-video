@@ -23,12 +23,13 @@ VO_DIR="$VO_DIR" SFX_FILE="$VO_DIR/sfx.json" OUT="$VO_DIR/mix.wav" TAIL=2.2 node
 
 echo "== frames =="
 node render_intro.mjs
+mkdir -p videos && mv -f intro_silent.mp4 videos/intro_silent.mp4
 
 echo "== mux =="
-ffmpeg -hide_banner -loglevel error -y -i intro_silent.mp4 -i "$VO_DIR/mix.wav" \
-  -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart intro.mp4
+ffmpeg -hide_banner -loglevel error -y -i videos/intro_silent.mp4 -i "$VO_DIR/mix.wav" \
+  -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart videos/intro.mp4
 
 ffprobe -v error -select_streams v:0 \
   -show_entries stream=width,height,r_frame_rate,codec_name \
-  -show_entries format=duration,size -of default=noprint_wrappers=1 intro.mp4
-echo "intro.mp4 done"
+  -show_entries format=duration,size -of default=noprint_wrappers=1 videos/intro.mp4
+echo "videos/intro.mp4 done"
