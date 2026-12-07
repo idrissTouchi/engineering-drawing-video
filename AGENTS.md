@@ -22,8 +22,13 @@ more:
 This repo renders course videos from code. Nothing is hand-edited in an editor:
 narration, music, SFX and every frame come out of these scripts.
 
-- Build a video with `bash build_intro.sh` or `bash build_ed13.sh`. Never patch
-  an `.mp4`; change the scene code and re-render.
+- Build a video with `bash build_intro.sh`, `bash build_ed13.sh` or
+  `bash build_showcase.sh`. Never patch an `.mp4`; change the scene code and
+  re-render.
+- Every finished film goes to `videos/` (`videos/intro.mp4`, `videos/ed13.mp4`,
+  `videos/showcase.mp4`, plus the `*_silent.mp4` intermediates). That folder is
+  the single place to look for produced videos; it is ignored by git. CI uploads
+  `videos/<video>.mp4` as the run artifact.
 - Check layout without a full render: `bash scripts/smoke.sh intro 4,20,40`
   writes PNGs to `smoke_frames/`.
 - `introvo/timing.json` (written by `vo.py`) is the single source of truth for
@@ -40,3 +45,28 @@ narration, music, SFX and every frame come out of these scripts.
   are generated (see `.gitignore`).
 - Cloud builds run on Linux. If it works on Windows and not in CI, suspect a
   font, path or shell assumption, not the renderer.
+
+## Animation layer (`motion.mjs`)
+
+The intros and lessons keep their locked look. `motion.mjs` is the reusable
+creative layer for new films: 2D cameras and easing, a real perspective camera
+with shaded solids, cuts, light and particles.
+
+- Reach for it instead of hand-rolling easings or a perspective divide. Add a
+  primitive once, then use it everywhere.
+- Scene code stays deterministic: no `Math.random()`, no `Date.now()`. Use
+  `noise2(x, y, seed)` so a re-render is frame-identical.
+- `showcase.mjs` is the test-bed. Prove a new effect there before a lesson:
+  `bash scripts/smoke.sh showcase 1.5,6.5,14,21,26`, then
+  `bash build_showcase.sh`.
+- The reel's timing comes from `showcase_beats.json` (one entry per shot, plus
+  cut kind and SFX cues). Never hardcode cut times in scene code.
+- Keep the palette and the type families. `draw3d` lights every solid from one
+  key light, one cool fill and one rim; do not add scene-local lights.
+- A realistic machined part is a `lathe` profile, not a pile of boxes: stepped
+  diameters, collars and chamfers come out of `[radius, y]` pairs.
+- Type must stay readable: section headlines 84-104 px, labels 20-26 px, and
+  nothing a viewer has to read below 20 px. Use `headline` (auto-fit to `maxW`)
+  and `reveal` (per-word stagger) instead of raw `text` for titles.
+- The intro and lesson 13 renderers are frozen references. Do not port them to
+  the new layer unless the user asks.

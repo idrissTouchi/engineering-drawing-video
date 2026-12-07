@@ -25,7 +25,8 @@ API key, and may have no `sudo`: `scripts/setup.sh` installs a static
 **GitHub Actions** — the renderer of record:
 
 1. Actions → **Render video** → *Run workflow*.
-2. Pick `intro` or `ed13`; optionally tick `smoke` to render test frames only.
+2. Pick `intro`, `ed13` or `showcase`; optionally tick `smoke` to render frames
+   only.
 3. Download `<video>.mp4` from the run's **Artifacts**.
 
 From a terminal: `gh workflow run render.yml -f video=intro`.
@@ -36,11 +37,17 @@ Python, ffmpeg, `edge-tts` and the npm packages, then run `bash build_intro.sh`.
 ## Build on the cloud machine
 
 ```bash
-bash scripts/setup.sh       # ffmpeg, edge-tts, npm ci — safe to re-run
+bash scripts/setup.sh                 # ffmpeg, edge-tts, npm ci — safe to re-run
 bash scripts/smoke.sh intro 4,20,40   # frames only, fast check
-bash build_intro.sh         # -> intro.mp4
-bash build_ed13.sh          # -> ed13.mp4
+bash build_intro.sh                   # -> videos/intro.mp4
+bash build_ed13.sh                    # -> videos/ed13.mp4
+bash build_showcase.sh                # -> videos/showcase.mp4
 ```
+
+**Every finished film lands in `videos/`** — `intro.mp4`, `ed13.mp4`,
+`showcase.mp4` and the silent intermediates. That is the one folder to open to
+find what has been rendered; `videos/` is ignored by git because it is
+rebuilt, never hand-edited.
 
 `scripts/setup.sh` is only needed once per machine, and it must be run on the
 cloud host — not on a laptop. On hosts without `sudo` it puts a static
@@ -54,8 +61,8 @@ cloud host — not on a laptop. On hosts without `sudo` it puts a static
 | 1 | Narration → per-line MP3 | `vo.py` (+ `intro_lines.json` / `ed13_lines.json`) | `introvo/vo.wav`, `introvo/timing.json` |
 | 2 | Cue list from the timing | `sfx_intro.mjs`, `sfx_ed13.mjs` | `*/sfx.json` |
 | 3 | Score, ducking, SFX mix | `audio.mjs` | `*/mix.wav` |
-| 4 | Canvas frames → ffmpeg | `render_intro.mjs`, `render_ed13.mjs` on `engine.mjs` | `*_silent.mp4` |
-| 5 | Mux picture + mix | `build_intro.sh`, `build_ed13.sh` | `intro.mp4`, `ed13.mp4` |
+| 4 | Canvas frames → ffmpeg | `render_intro.mjs`, `render_ed13.mjs` on `engine.mjs` | `videos/*_silent.mp4` |
+| 5 | Mux picture + mix | `build_intro.sh`, `build_ed13.sh` | `videos/intro.mp4`, `videos/ed13.mp4` |
 
 `vo.py` runs first on purpose: it writes `timing.json`, and the scenes, the SFX
 cues and the mix all take their clock from it, so picture and voice cannot drift.
@@ -73,6 +80,49 @@ cues and the mix all take their clock from it, so picture and voice cannot drift
 | `audio.mjs` | Procedural Dm–Bb–F–C pad, pulse, transitions, ducking, cue synth |
 | `vo_fill.py` | Re-synthesizes missing/tiny MP3s when the TTS endpoint flakes |
 | `scripts/smoke.sh` | Dumps a few PNG frames for a fast layout check |
+
+## Creative animation layer (`motion.mjs`)
+
+The course videos stay exactly as rendered before; `motion.mjs` is the layer that
+makes *new* films more cinematic. Everything is still code and still
+deterministic — no editor, no licence, no GPU.
+
+| In `motion.mjs` | What you get |
+|---|---|
+| `ease`, `spring`, `stagger` | eased curves and springs, plus ordered motion: item *i* starts after item *i−1* |
+| `cam2d` | dolly, zoom, rotation and seeded hand-held shake for 2D shots |
+| `camera`, `camRig`, `projector` | a perspective camera, and eased camera moves (push-in, crane, arc) that start and stop instead of running at one speed |
+| `gear`, `extrude`, `lathe`, `grid`, `draw3d` | solids: extruded outlines with real bores, revolved machined profiles (stepped shafts, collars, chamfers), one key light with a cool fill, a rim and a metal sheen, plus depth fog |
+| `contactShadow` | the pool of shade under a solid, so parts sit in a space instead of floating |
+| `headline`, `reveal` | type: auto-fitted big headlines and per-word masked reveals |
+| `transition` | `whip`, `zoom`, `wipe`, `glitch`, `iris`, `dissolve` between two rendered layers |
+| `bloomFrom`, `lightRays`, `flare`, `flash`, `vignette` | light: bloom, god rays, anamorphic flare, impact flash |
+| `particles`, `speedLines` | air and motion at the edges of the frame |
+
+Solids are built once and moved with a model matrix, so a turntable costs one
+`mat4` per frame; faces are lit by one key light, a cool fill and a rim, with a
+half-vector sheen that reads as machined metal, and edges are drawn as ink. That
+keeps the engineering look instead of a generic 3D render.
+
+`lathe` is how a realistic part is modelled: a short `[radius, y]` profile is
+revolved, and its rings draw themselves as machined witness lines. A stepped
+shaft or a collared hub is a dozen numbers, not a modelling session.
+
+Type is deliberately large — section headlines are 84–104 px on a 1080p frame,
+with labels at 20–26 px and never below 20 px for anything a viewer must read.
+
+`showcase.mjs` is the test-bed: a 29-second reel driven by
+`showcase_beats.json` (5 shots, cut kinds, SFX cues) and scored by the same
+`audio.mjs` bed as the lessons.
+
+```bash
+bash build_showcase.sh                            # -> videos/showcase.mp4
+bash scripts/smoke.sh showcase 1.5,6.5,14,21,26   # frames only
+```
+
+Add an effect to `motion.mjs`, prove it in the reel, then use it in a lesson.
+The intro and lesson 13 renderers are unchanged: their frames are still the
+locked ones.
 
 ## The look (locked)
 
@@ -123,6 +173,7 @@ byte-identical, to a Windows render.
 
 ## Not in the repo
 
-`intro.mp4`, `ed13.mp4`, `*_silent.mp4`, `*/mix.wav`, `*/l*.mp3` and
-`introvo|voed13/timing.json` are generated, and ignored by git. Rebuild them
-with the scripts above; CI uploads the finished MP4 as a run artifact.
+`videos/` (all finished films and silent intermediates), `*/mix.wav`,
+`*/l*.mp3` and `introvo|voed13/timing.json` are generated, and ignored by git.
+Rebuild them with the scripts above; CI uploads `videos/<video>.mp4` as a run
+artifact. Open `videos/` to find every film that has been produced.
