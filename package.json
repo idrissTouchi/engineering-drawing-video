@@ -12,6 +12,9 @@
     "build:intro": "bash build_intro.sh",
     "build:ed13": "bash build_ed13.sh",
     "build:showcase": "bash build_showcase.sh",
+    "build:cnc": "bash build_cnc.sh",
+    "build:cnc2": "bash build_cnc2.sh",
+    "build:cnc3": "bash build_cnc3.sh",
     "smoke": "bash scripts/smoke.sh"
   },
   "license": "ISC",
