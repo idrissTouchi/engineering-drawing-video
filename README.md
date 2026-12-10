@@ -13,6 +13,29 @@ Output: **1920×1080, 30 fps**, H.264 (`libx264`, CRF 18–19, High@4.2,
 - No licensed media: the music bed and all SFX are synthesized in `audio.mjs`;
   the only bundled assets are the two SIL OFL fonts.
 
+## Download links (permanent)
+
+Every finished video is published as a **GitHub Release asset** and has a
+direct download link:
+
+```
+https://github.com/idrissTouchi/engineering-drawing-video/releases/download/videos-v1/<video>.mp4
+```
+
+Do **not** send 400–460 MB videos through the chat file panel: it rejects
+files over 25 MB. Do **not** rely on a preview server for delivery either: it
+stops when the session ends. Rebuilds replace the asset with the same name, so
+the link stays valid.
+
+```bash
+PUBLISH_TAG=videos-v1 bash build_cnc4.sh     # build + publish + print the link
+```
+
+`scripts/publish_video.sh <file> [tag]` does the upload on its own (needs `gh`
+and `GH_TOKEN` with `contents: write`). In Actions, `.github/workflows/render.yml`
+publishes after a normal build, and `.github/workflows/publish.yml` publishes
+already-built files over HTTP.
+
 ## Build in the cloud (no local machine)
 
 **This project is cloud-only from now on.** Builds run on cloud machines — this
@@ -25,8 +48,8 @@ API key, and may have no `sudo`: `scripts/setup.sh` installs a static
 **GitHub Actions** — the renderer of record:
 
 1. Actions → **Render video** → *Run workflow*.
-2. Pick `intro`, `ed13` or `showcase`; optionally tick `smoke` to render frames
-   only.
+2. Pick `intro`, `ed13`, `showcase` or `cnc`; optionally tick `smoke` to render
+   frames only.
 3. Download `<video>.mp4` from the run's **Artifacts**.
 
 From a terminal: `gh workflow run render.yml -f video=intro`.
@@ -42,6 +65,7 @@ bash scripts/smoke.sh intro 4,20,40   # frames only, fast check
 bash build_intro.sh                   # -> videos/intro.mp4
 bash build_ed13.sh                    # -> videos/ed13.mp4
 bash build_showcase.sh                # -> videos/showcase.mp4
+bash build_cnc.sh                     # -> videos/cnc.mp4 (Lesson 01, 5:40)
 ```
 
 **Every finished film lands in `videos/`** — `intro.mp4`, `ed13.mp4`,
@@ -58,11 +82,11 @@ cloud host — not on a laptop. On hosts without `sudo` it puts a static
 
 | # | Step | File | Product |
 |---|------|------|---------|
-| 1 | Narration → per-line MP3 | `vo.py` (+ `intro_lines.json` / `ed13_lines.json`) | `introvo/vo.wav`, `introvo/timing.json` |
-| 2 | Cue list from the timing | `sfx_intro.mjs`, `sfx_ed13.mjs` | `*/sfx.json` |
+| 1 | Narration → per-line MP3 | `vo.py` (+ `intro_lines.json` / `ed13_lines.json` / `cnc_script.json`) | `introvo/vo.wav`, `cncvo/timing.json` |
+| 2 | Cue list from the timing | `sfx_intro.mjs`, `sfx_ed13.mjs`, `cnc_cues.mjs` | `*/sfx.json` |
 | 3 | Score, ducking, SFX mix | `audio.mjs` | `*/mix.wav` |
-| 4 | Canvas frames → ffmpeg | `render_intro.mjs`, `render_ed13.mjs` on `engine.mjs` | `videos/*_silent.mp4` |
-| 5 | Mux picture + mix | `build_intro.sh`, `build_ed13.sh` | `videos/intro.mp4`, `videos/ed13.mp4` |
+| 4 | Canvas frames → ffmpeg | `render_intro.mjs`, `render_ed13.mjs`, `cnc.mjs` | `videos/*_silent.mp4` |
+| 5 | Mux picture + mix | `build_*.sh` | `videos/<video>.mp4` |
 
 `vo.py` runs first on purpose: it writes `timing.json`, and the scenes, the SFX
 cues and the mix all take their clock from it, so picture and voice cannot drift.
@@ -75,6 +99,9 @@ cues and the mix all take their clock from it, so picture and voice cannot drift
 | `drawing13.mjs` | The drawing sheet used as artwork (views, title block, dimensions) |
 | `render_intro.mjs` | 7 scenes: hook → 5 modules → roadmap close |
 | `render_ed13.mjs` | Lesson 13, 8 sections on one continuous sheet |
+| `cnc_script.json` | Lesson 01: narration plus its 9 section map (line counts, cut kind, SFX per line) |
+| `cnc.mjs` | Lesson 01 renderer: the machining centre as real solids, the facing pass, and the 7 teaching parts |
+| `cnc_prep.mjs`, `cnc_cues.mjs` | Script → `vo.py` input and gaps; narration timing → SFX cue sheet |
 | `intro_lines.json` | The 7 narration paragraphs of the intro (one per scene) |
 | `ed13_lines.json` | Narration paragraphs of lesson 13 |
 | `audio.mjs` | Procedural Dm–Bb–F–C pad, pulse, transitions, ducking, cue synth |
@@ -123,6 +150,31 @@ bash scripts/smoke.sh showcase 1.5,6.5,14,21,26   # frames only
 Add an effect to `motion.mjs`, prove it in the reel, then use it in a lesson.
 The intro and lesson 13 renderers are unchanged: their frames are still the
 locked ones.
+
+## Lesson 01 — Introduction to CNC Machining
+
+`videos/cnc.mp4` is the first landscape CNC lesson: 1920×1080, 30 fps, 5:40,
+narrated by the same locked voice. Nine sections follow the brief — hook, what
+CNC is, the acronym, how it works, CNC vs conventional, advantages and
+limitations, applications, the eight-step process, and the closing/next-lesson
+card.
+
+The machine is not a picture: it is boxes and a revolved cutter in `cnc.mjs`, and
+the facing pass actually lowers the top face of the workpiece while the tool
+sweeps it, with deterministic chips and a contact flare at the cut. The part
+shown finished is a `lathe` boss on an extruded flange with a real centre bore
+and four bolt holes.
+
+`cnc_script.json` holds the words and the section map; `cnc_prep.mjs` writes the
+plain line list and the per-line pauses (0.45 s, 0.9 s between sections), and
+`vo.py` writes `cncvo/timing.json`. Scene starts, every reveal and the SFX cues
+all read that one clock. `node cnc_prep.mjs` fails if the section counts do not
+add up to the number of lines.
+
+```bash
+bash scripts/smoke.sh cnc 4,40,115,160,240,290,330   # frames only
+bash build_cnc.sh                                    # -> videos/cnc.mp4
+```
 
 ## The look (locked)
 
