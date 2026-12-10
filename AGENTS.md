@@ -19,12 +19,33 @@ more:
   static `ffmpeg`/`ffprobe` into `~/.local/bin` when `apt-get` is unavailable,
   and `edge-tts` via `pip --user`.
 
+## Delivery rule (not optional)
+
+Every finished video is published as a GitHub Release asset on the tag
+`videos-v1`, and the user gets the **direct link**:
+
+```
+https://github.com/idrissTouchi/engineering-drawing-video/releases/download/videos-v1/<video>.mp4
+```
+
+- Never deliver a finished film through the chat file panel: it rejects files
+  over 25 MB, and every lesson is 130–460 MB.
+- Never deliver one through a preview server: it stops when the session ends.
+- Publish with `scripts/publish_video.sh <file> [tag]`, or set
+  `PUBLISH_TAG=videos-v1` on a `build_*.sh` run. The script prints the link.
+- After publishing, check the link returns HTTP 200 and the byte size matches
+  the local file before you give it to the user.
+
 This repo renders course videos from code. Nothing is hand-edited in an editor:
 narration, music, SFX and every frame come out of these scripts.
 
-- Build a video with `bash build_intro.sh`, `bash build_ed13.sh` or
-  `bash build_showcase.sh`. Never patch an `.mp4`; change the scene code and
-  re-render.
+- Build a video with `bash build_intro.sh`, `bash build_ed13.sh`,
+  `bash build_showcase.sh` or `bash build_cnc.sh`. Never patch an `.mp4`; change
+  the scene code and re-render.
+- `cnc_script.json` owns Lesson 01: the words and the section map. `cncvo/timing.json`
+  (written by `vo.py` via `cnc_prep.mjs`) is the only clock the scenes, reveals
+  and SFX read — never hardcode seconds in `cnc.mjs`. The section line counts
+  must add up to the number of lines, and `cnc_prep.mjs` checks that.
 - Every finished film goes to `videos/` (`videos/intro.mp4`, `videos/ed13.mp4`,
   `videos/showcase.mp4`, plus the `*_silent.mp4` intermediates). That folder is
   the single place to look for produced videos; it is ignored by git. CI uploads
@@ -59,6 +80,10 @@ with shaded solids, cuts, light and particles.
 - `showcase.mjs` is the test-bed. Prove a new effect there before a lesson:
   `bash scripts/smoke.sh showcase 1.5,6.5,14,21,26`, then
   `bash build_showcase.sh`.
+- `cnc.mjs` is the Lesson 01 film. Smoke it with
+  `bash scripts/smoke.sh cnc 4,40,115,160,240,290,330` before a 10 000-frame
+  render; the machine is boxes plus a `lathe` cutter, so keep the face count in
+  the low thousands.
 - The reel's timing comes from `showcase_beats.json` (one entry per shot, plus
   cut kind and SFX cues). Never hardcode cut times in scene code.
 - Keep the palette and the type families. `draw3d` lights every solid from one
