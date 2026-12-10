@@ -19,6 +19,23 @@ more:
   static `ffmpeg`/`ffprobe` into `~/.local/bin` when `apt-get` is unavailable,
   and `edge-tts` via `pip --user`.
 
+## Delivery rule (not optional)
+
+Every finished video is published as a GitHub Release asset on the tag
+`videos-v1`, and the user gets the **direct link**:
+
+```
+https://github.com/idrissTouchi/engineering-drawing-video/releases/download/videos-v1/<video>.mp4
+```
+
+- Never deliver a finished film through the chat file panel: it rejects files
+  over 25 MB, and every lesson is 130–460 MB.
+- Never deliver one through a preview server: it stops when the session ends.
+- Publish with `scripts/publish_video.sh <file> [tag]`, or set
+  `PUBLISH_TAG=videos-v1` on a `build_*.sh` run. The script prints the link.
+- After publishing, check the link returns HTTP 200 and the byte size matches
+  the local file before you give it to the user.
+
 This repo renders course videos from code. Nothing is hand-edited in an editor:
 narration, music, SFX and every frame come out of these scripts.
 

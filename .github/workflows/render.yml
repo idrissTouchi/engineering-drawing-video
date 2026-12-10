@@ -6,15 +6,19 @@ on:
       video:
         description: Video to build
         type: choice
-        options: [intro, ed13, showcase, cnc, cnc2, cnc3]
+        options: [intro, ed13, showcase, cnc, cnc2, cnc3, cnc4]
         default: intro
       smoke:
         description: Render test frames only (fast layout check)
         type: boolean
         default: false
+      publish:
+        description: Publish the finished mp4 as a release asset and print its link
+        type: boolean
+        default: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   render:
@@ -73,3 +77,9 @@ jobs:
           name: ${{ inputs.video }}-mp4
           path: videos/${{ inputs.video }}.mp4
           if-no-files-found: error
+
+      - name: Publish release asset
+        if: ${{ !inputs.smoke && inputs.publish }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish_video.sh "videos/${{ inputs.video }}.mp4" videos-v1
