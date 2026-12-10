@@ -1,0 +1,155 @@
+{
+  "title": "CNC Machine Types and Components",
+  "module": "MODULE 1 · LESSON 02",
+  "sections": [
+    {
+      "id": "hook",
+      "part": "OPENING",
+      "lines": 7,
+      "title": "CNC MACHINE TYPES",
+      "sfx": ["motor", "spark", "thud", "servo", "tick", "chime", "ding"]
+    },
+    {
+      "id": "mill",
+      "part": "PART 1",
+      "lines": 8,
+      "cut": "zoom",
+      "title": "CNC MILLING MACHINES",
+      "sfx": ["servo", "motor", "tick", "tick", "tick", "spark", "zip", "ding"]
+    },
+    {
+      "id": "lathe",
+      "part": "PART 2",
+      "lines": 8,
+      "cut": "whip",
+      "title": "CNC LATHES",
+      "sfx": ["motor", "tick", "tick", "servo", "tick", "zip", "chime", "tick"]
+    },
+    {
+      "id": "drill",
+      "part": "PART 3",
+      "lines": 7,
+      "cut": "wipe",
+      "title": "CNC DRILLING MACHINES",
+      "sfx": ["motor", "tick", "servo", "zip", "ratchet", "beep", "tick"]
+    },
+    {
+      "id": "centers",
+      "part": "PART 4",
+      "lines": 7,
+      "cut": "iris",
+      "title": "CNC MACHINING CENTERS",
+      "sfx": ["beep", "ratchet", "tick", "servo", "tick", "chime", "tick"]
+    },
+    {
+      "id": "axes",
+      "part": "PART 5",
+      "lines": 10,
+      "cut": "zoom",
+      "title": "3-AXIS · 4-AXIS · 5-AXIS",
+      "sfx": ["swoosh", "tick", "tick", "servo", "tick", "beep", "swoosh", "tick", "ding", "tick"]
+    },
+    {
+      "id": "parts",
+      "part": "PART 6",
+      "lines": 11,
+      "cut": "dissolve",
+      "title": "MAIN MACHINE COMPONENTS",
+      "sfx": ["tick", "tick", "tick", "tick", "beep", "servo", "chime", "tick", "tick", "tick", "ding"]
+    },
+    {
+      "id": "together",
+      "part": "PART 7",
+      "lines": 5,
+      "cut": "whip",
+      "title": "PUTTING IT TOGETHER",
+      "sfx": ["beep", "motor", "servo", "tick", "chime"]
+    },
+    {
+      "id": "outro",
+      "part": "NEXT",
+      "lines": 5,
+      "cut": "iris",
+      "title": "THANKS FOR WATCHING",
+      "sfx": ["chime", "tick", "ding", "chime", "ding"]
+    }
+  ],
+  "lines": [
+    "A milling machine, a lathe, a drill, and a five-axis centre: four machines, four different ways to cut metal.",
+    "In a modern workshop they work side by side, all day, at different speeds and different accuracies.",
+    "They look different because each one is built for a different job.",
+    "But under the panels, every CNC machine shares the same working idea.",
+    "A controller reads a program, and servo motors move a cutting tool through the material.",
+    "Know the machine types, and you know which one to choose for a part.",
+    "Know the components, and you know how to set it up, program it, and keep it cutting.",
+
+    "Start with the CNC milling machine, the most common machine in the shop.",
+    "In milling, the cutting tool rotates, and the workpiece stays clamped on a table.",
+    "The table moves the part in X and Y, while the spindle moves the tool in Z.",
+    "Face milling cuts a flat surface. Slot milling cuts a straight channel.",
+    "Contour milling follows a curved outline, one pass after another.",
+    "The spindle turns at thousands of revolutions per minute, so the cutter shears the metal.",
+    "The cut is a series of small chips, not one slice, and the coolant carries them away.",
+    "Milling is used for flat faces, pockets, slots, and complex contours on a block of metal.",
+
+    "On a CNC lathe, the motion is reversed: the workpiece turns, and the tool moves.",
+    "The chuck grips the bar and spins it, while the turret feeds a single-point tool along the axis.",
+    "That is the key difference. In milling the tool rotates. In turning the workpiece rotates.",
+    "Facing cuts the end square. Straight turning reduces the diameter.",
+    "Taper turning produces a cone, and threading cuts a screw thread in one pass.",
+    "Bar stock is pushed through the spindle, so long parts are made in one continuous cycle.",
+    "The result is a round, symmetrical part: a shaft, a pin, a bushing, or a flange.",
+    "Turning is the fastest way to make a cylindrical component from bar stock.",
+
+    "A CNC drilling machine makes holes at exactly the programmed position.",
+    "The drill bit rotates and feeds down along the Z axis into the workpiece.",
+    "The table positions the part, so every hole lands on its coordinate.",
+    "A sectional view shows the drill tip entering the material and forming the hole.",
+    "For a deep hole, the drill pecks: it cuts a little, retracts, clears the chips, and cuts again.",
+    "The same program can drill a pattern of holes, one after another, without an operator.",
+    "Drilling machines serve everything from fixture plates to engine components.",
+
+    "A machining centre goes further than a basic milling machine.",
+    "It carries a magazine of tools, and it changes them automatically.",
+    "Milling, drilling, boring and tapping are all done on one machine.",
+    "The automatic tool changer swaps a tool in seconds, without an operator.",
+    "Each tool is measured for length and diameter, so the controller knows what is in the spindle.",
+    "So several operations are completed in one setup, on one workpiece.",
+    "That means less handling, fewer errors, and shorter production time.",
+
+    "Now the axis count: three, four, or five. This changes what the machine can reach.",
+    "A 3-axis machine moves in X, Y and Z only: three straight lines.",
+    "It cuts the top of the part, and the other faces need a new setup.",
+    "A 4-axis machine adds a rotary axis, usually A, that turns the workpiece around X.",
+    "So the part rotates, and several sides are machined without unclamping it.",
+    "A 5-axis machine adds two rotary axes. The common set is A and C, or A and B.",
+    "The tool can now tilt and approach the part from almost any direction.",
+    "Rotary axes are named after the linear axis they turn around: A around X, B around Y, C around Z.",
+    "Curved surfaces, deep pockets, and undercuts become possible in one setup.",
+    "More axes mean more reach, but also more programming and a higher machine cost.",
+
+    "Every CNC machine is built from the same core components.",
+    "The bed and frame carry the machine. They provide rigidity, and they absorb the cutting force.",
+    "The spindle holds and rotates the tool. In a lathe, it turns the workpiece through the chuck.",
+    "A ball screw turns the motor rotation into precise linear movement.",
+    "The turret holds several tools on a lathe and indexes the one the program asks for.",
+    "On a machining centre, the automatic tool changer moves tools between the spindle and the magazine.",
+    "The control panel is the operator interface: modes, feed override, and the emergency stop.",
+    "The CNC controller is the brain. It reads the program and coordinates every axis.",
+    "Feedback scales measure the real position of each axis, not just the commanded one.",
+    "Servo motors, ball screws and feedback form a closed loop on every axis.",
+    "Together they turn a block of code into a precise, repeatable movement.",
+
+    "Here is the whole machine working as one system.",
+    "The controller reads the program, the spindle turns the tool, and the axes position it.",
+    "At each step, feedback confirms the position before the next move begins.",
+    "The tool changer selects the next tool, and the bed holds everything rigid.",
+    "Coordinated movement: a finished, accurate component.",
+
+    "That is the CNC machine: different types, one control principle.",
+    "Choose the machine for the part, and know its components before you cut.",
+    "Thanks for watching.",
+    "Subscribe to Mr. Idriss for more engineering lessons.",
+    "Next lesson: CNC axes, coordinates and machine setup."
+  ]
+}

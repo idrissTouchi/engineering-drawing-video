@@ -4,6 +4,8 @@
 #   scripts/publish_video.sh videos/cnc4.mp4 [tag]
 #
 # Needs `gh` and GH_TOKEN / GITHUB_TOKEN with contents: write.
+# The release is created once; later uploads replace an asset with the same name,
+# so a rebuild of a lesson updates its permanent link instead of adding a copy.
 set -euo pipefail
 
 FILE=${1:?usage: publish_video.sh <file.mp4> [tag]}
